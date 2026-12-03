@@ -29,8 +29,9 @@ function parseMatches(text) {
 }
 
 const b = await chromium.launch({ channel: 'chrome', headless: true });
+let p;
 try {
-  const p = await b.newPage({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36' });
+  p = await b.newPage({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36' });
   await p.goto(URL_, { waitUntil: 'domcontentloaded', timeout: 45000 });
   await p.waitForFunction(() => /Διαθέσιμοι Αγώνες/.test(document.body?.innerText || ''), null, { timeout: 30000 });
   await p.waitForTimeout(5000);
@@ -63,6 +64,7 @@ try {
   console.log(now(), JSON.stringify(current));
 } catch (e) {
   console.log(now(), 'error:', e.message.split('\n')[0]);
+  console.log('page shows:', JSON.stringify((await p?.innerText('body').catch(() => ''))?.slice(0, 300)));
 } finally {
   await b.close();
 }
